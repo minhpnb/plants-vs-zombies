@@ -1,6 +1,6 @@
 # Plants vs. Zombies 3D
 
-A short, vertical, mobile-friendly single-level 3D recreation of **Plants vs. Zombies** built with **Three.js** and **Vite**, playable directly in any modern mobile or desktop browser with Burmese (မြန်မာဘာသာ) UI.
+A short, vertical, mobile-friendly two-level 3D recreation of **Plants vs. Zombies** built with **Three.js** and **Vite**, playable directly in any modern mobile or desktop browser with Burmese (မြန်မာဘာသာ) UI.
 
 **Play Live:** [https://eimaung.com/plants-vs-zombies/](https://eimaung.com/plants-vs-zombies/)
 
@@ -9,7 +9,7 @@ A short, vertical, mobile-friendly single-level 3D recreation of **Plants vs. Zo
 ## Highlights
 
 - **Vertical Mobile-First 3D Lawn:** 5 lanes × 9 rows oriented top-to-bottom with dynamic camera framing that adapts to portrait phones, tablets, and desktop screens.
-- **Short Single-Level Showdown:** Escalating zombie waves culminating in a **Final Wave**, designed for quick ~80–90 second sessions.
+- **Two Playable Levels:** Pick either lawn from the menu, or continue after winning the first. The front lawn starts with 175 Sun and 15 zombies. The sunset lawn gives you 225 Sun to defend against 20 zombies, starting with a pair on the outside lanes and ending with a five-lane rush.
 - **5 Classic Plants + Dig Tool:**
   - **Sunflower (`နေကြာ` — 50 Sun):** Generates `+25` Sun on the lawn.
   - **Peashooter (`ပဲပစ်ပင်` — 100 Sun):** Fires green peas up its lane.

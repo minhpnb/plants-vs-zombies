@@ -33,7 +33,7 @@
 
         <div class="progress-card" aria-label="အဆင့် တိုးတက်မှု">
           <div class="progress-meta">
-            <span>အဆင့် ၁</span>
+            <span id="level-label">အဆင့် ၁</span>
             <span id="wave-count">0/15</span>
           </div>
           <div class="progress-track">
@@ -64,7 +64,7 @@
     <!-- Start Menu Modal -->
     <div id="modal-menu" class="modal-backdrop">
       <div class="modal-card">
-        <div class="badge-pill">အဆင့်တစ်ခု • 3D မိုဘိုင်း</div>
+        <div class="badge-pill">အဆင့် ၂ ဆင့် • 3D မိုဘိုင်း</div>
         <h1>Plants vs. Zombies</h1>
         <p class="modal-subtitle">
           အိမ်ရှေ့မြက်ခင်း လမ်းကြောင်း ၅ ခုကို ဇွန်ဘီများလက်မှ ကာကွယ်ပါ!
@@ -85,7 +85,8 @@
           </div>
         </div>
 
-        <button id="btn-start" class="btn-primary" type="button">ကစားမည်</button>
+        <button id="btn-start" class="btn-primary" type="button">အဆင့် ၁ · အိမ်ရှေ့မြက်ခင်း</button>
+        <button id="btn-start-sunset" class="btn-secondary" type="button">အဆင့် ၂ · နေဝင်ချိန် မြက်ခင်း</button>
       </div>
     </div>
 
@@ -104,9 +105,10 @@
     <div id="modal-victory" class="modal-backdrop hidden">
       <div class="modal-card">
         <div class="badge-pill">အဆင့် အောင်မြင်ပြီ!</div>
-        <h2>အောင်နိုင်ပြီ! 🏆</h2>
+        <h2 id="victory-title">အောင်နိုင်ပြီ! 🏆</h2>
         <p class="modal-subtitle">သင့်အိမ်နှင့် မြက်ခင်းကို အောင်မြင်စွာ ကာကွယ်နိုင်ခဲ့သည်။</p>
         <div id="victory-stats" class="stats-grid"></div>
+        <button id="btn-next-level" class="btn-primary" type="button">အဆင့် ၂ သို့ ဆက်ကစားမည် →</button>
         <button id="btn-play-again-win" class="btn-primary" type="button">ထပ်ကစားမည်</button>
       </div>
     </div>

@@ -29,7 +29,6 @@ export function worldToGrid(x, z) {
 }
 
 export const ECONOMY = {
-  STARTING_SUN: 175,
   SUN_VALUE: 25,
   SKY_SUN_FIRST_DELAY: 2.0,
   SKY_SUN_INTERVAL: 5.0,
@@ -151,8 +150,7 @@ export const ZOMBIE_TYPES = {
   },
 };
 
-// Short, fun single-level timeline with relaxed pacing on the longer 9-row lawn
-export const LEVEL_EVENTS = [
+const frontLawnEvents = [
   { time: 1.0, banner: 'ဇွန်ဘီများ ရောက်လာပြီ!', sub: 'နေကြာနှင့် ပဲပစ်ပင်များ အရင်စိုက်ပါ', style: 'info' },
   { time: 5.5, type: 'basic' },
   { time: 14.0, type: 'basic' },
@@ -176,6 +174,49 @@ export const LEVEL_EVENTS = [
   { time: 66.8, type: 'cone', forcedLane: 3 },
 ];
 
-export const TOTAL_ZOMBIES = LEVEL_EVENTS.filter((e) => e.type).length;
-export const FINAL_WAVE_TIME = 63.0;
-export const LEVEL_SPAWN_DURATION = 67.0;
+// Start on the outside lanes, then bring pairs closer together as the sun sets.
+const sunsetEvents = [
+  { time: 1, banner: 'နေဝင်ချိန် မြက်ခင်း', sub: 'အစွန်ဆုံးလမ်းနှစ်ခုကို အရင်ကာကွယ်ပါ', style: 'info' },
+  { time: 8, type: 'basic', forcedLane: 0 },
+  { time: 10, type: 'basic', forcedLane: 4 },
+  { time: 20, type: 'basic', forcedLane: 1 },
+  { time: 22, type: 'basic', forcedLane: 3 },
+  { time: 30, type: 'cone', forcedLane: 2 },
+  { time: 36, type: 'basic', forcedLane: 0 },
+  { time: 37, type: 'cone', forcedLane: 4 },
+  { time: 46, type: 'cone', forcedLane: 1 },
+  { time: 47, type: 'basic', forcedLane: 3 },
+  { time: 55, type: 'bucket', forcedLane: 2 },
+  { time: 56, type: 'basic', forcedLane: 1 },
+  { time: 64, type: 'cone', forcedLane: 3 },
+  { time: 65, type: 'basic', forcedLane: 0 },
+
+  { time: 73, banner: 'လမ်းငါးခုလုံးကို ကာကွယ်ပါ!', style: 'warning', sound: 'wave' },
+  { time: 77, banner: 'နောက်ဆုံးလှိုင်း!', style: 'danger' },
+  { time: 77, type: 'flag', forcedLane: 2 },
+  { time: 78, type: 'bucket', forcedLane: 0 },
+  { time: 79, type: 'cone', forcedLane: 4 },
+  { time: 81, type: 'basic', forcedLane: 1 },
+  { time: 82, type: 'bucket', forcedLane: 3 },
+  { time: 84, type: 'cone', forcedLane: 2 },
+  { time: 85, type: 'basic', forcedLane: 4 },
+];
+
+export const LEVELS = [
+  {
+    label: 'အဆင့် ၁',
+    startingSun: 175,
+    sky: 0x7dd3fc, fog: 0x8fd8f8, sunlight: 0xfff4d6, sunPosition: [8, 15.5, 8],
+    events: frontLawnEvents,
+  },
+  {
+    label: 'အဆင့် ၂',
+    startingSun: 225,
+    sky: 0xffbb91, fog: 0xffc6ac, sunlight: 0xffae75, sunPosition: [-10, 9, 6],
+    events: sunsetEvents,
+  },
+].map((level) => ({
+  ...level,
+  totalZombies: level.events.filter((event) => event.type).length,
+  spawnDuration: Math.ceil(level.events.at(-1).time),
+}));

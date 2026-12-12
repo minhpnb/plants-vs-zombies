@@ -452,6 +452,7 @@ body {
   z-index: 30;
   display: grid;
   place-items: center;
+  grid-template-rows: minmax(0, 1fr);
   padding: 20px;
   background: radial-gradient(circle at center, rgba(15, 23, 42, 0.42), rgba(15, 23, 42, 0.76));
   backdrop-filter: blur(4px);
@@ -459,6 +460,7 @@ body {
 }
 
 .modal-backdrop.hidden {
+  visibility: hidden;
   opacity: 0;
   pointer-events: none;
 }
@@ -466,6 +468,8 @@ body {
 .modal-card {
   width: 100%;
   max-width: 370px;
+  max-height: 100%;
+  overflow-y: auto;
   border-radius: 26px;
   padding: 24px 22px 22px;
   background: linear-gradient(180deg, #fefce8 0%, #ecfccb 100%);

@@ -10,9 +10,7 @@ import {
   PLANT_TYPES,
   PLANT_ORDER,
   ZOMBIE_TYPES,
-  LEVEL_EVENTS,
-  TOTAL_ZOMBIES,
-  LEVEL_SPAWN_DURATION,
+  LEVELS,
   laneToX,
   rowToZ,
   worldToGrid,
@@ -35,9 +33,10 @@ export class PvZGame {
     this.container = container;
     this.callbacks = callbacks;
 
+    this.level = LEVELS[0];
     this.state = 'menu'; // 'menu' | 'playing' | 'paused' | 'victory' | 'gameover'
     this.elapsedTime = 0;
-    this.sun = ECONOMY.STARTING_SUN;
+    this.sun = this.level.startingSun;
     this.skySunTimer = ECONOMY.SKY_SUN_FIRST_DELAY;
 
     this.selectedPlant = null;
@@ -81,8 +80,8 @@ export class PvZGame {
 
   _initThree() {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x7dd3fc);
-    this.scene.fog = new THREE.Fog(0x8fd8f8, 22, 42);
+    this.scene.background = new THREE.Color(this.level.sky);
+    this.scene.fog = new THREE.Fog(this.level.fog, 22, 42);
 
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
@@ -159,8 +158,9 @@ export class PvZGame {
     const hemi = new THREE.HemisphereLight(0xfffbeb, 0x2a662d, 0.85);
     this.scene.add(hemi);
 
-    const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.6);
-    sunLight.position.set(8.0, 15.5, 8.0);
+    const sunLight = new THREE.DirectionalLight(this.level.sunlight, 1.6);
+    this.sunLight = sunLight;
+    sunLight.position.set(...this.level.sunPosition);
     sunLight.castShadow = true;
     const shadowRes = window.innerWidth > 720 ? 2048 : 1024;
     sunLight.shadow.mapSize.width = shadowRes;
@@ -216,7 +216,12 @@ export class PvZGame {
   // ==========================================
   // PUBLIC CONTROLS (called by UI)
   // ==========================================
-  startGame() {
+  startGame(level = this.level) {
+    this.level = level;
+    this.scene.background.setHex(level.sky);
+    this.scene.fog.color.setHex(level.fog);
+    this.sunLight.color.setHex(level.sunlight);
+    this.sunLight.position.set(...level.sunPosition);
     soundFX.unlock();
     this._resetEntities();
     this.state = 'playing';
@@ -303,7 +308,7 @@ export class PvZGame {
     this._initMowers();
 
     this.elapsedTime = 0;
-    this.sun = ECONOMY.STARTING_SUN;
+    this.sun = this.level.startingSun;
     this.skySunTimer = ECONOMY.SKY_SUN_FIRST_DELAY;
     this.selectedPlant = null;
     this.shovelMode = false;
@@ -707,10 +712,10 @@ export class PvZGame {
 
     // 3. Wave timeline events
     while (
-      this.nextEventIndex < LEVEL_EVENTS.length &&
-      this.elapsedTime >= LEVEL_EVENTS[this.nextEventIndex].time
+      this.nextEventIndex < this.level.events.length &&
+      this.elapsedTime >= this.level.events[this.nextEventIndex].time
     ) {
-      const ev = LEVEL_EVENTS[this.nextEventIndex];
+      const ev = this.level.events[this.nextEventIndex];
       this.nextEventIndex += 1;
       if (ev.banner) {
         this.callbacks.onBanner?.(ev.banner, ev.sub || '', ev.style || 'info');
@@ -734,9 +739,9 @@ export class PvZGame {
 
     // 5. Check Victory!
     if (
-      this.nextEventIndex >= LEVEL_EVENTS.length &&
+      this.nextEventIndex >= this.level.events.length &&
       this.zombies.length === 0 &&
-      this.zombiesDefeated >= TOTAL_ZOMBIES
+      this.zombiesDefeated >= this.level.totalZombies
     ) {
       this.victoryDelay += dt;
       if (this.victoryDelay >= 0.7) {
@@ -1012,7 +1017,7 @@ export class PvZGame {
           mats[m].emissiveIntensity = 0;
         }
         mats[m].color.copy(origs[m]);
-        if (isChilled) mats[m].color.lerp(new THREE.Color(0x7dd3fc), 0.42);
+        if (isChilled) mats[m].color.lerp(new THREE.Color(this.level.sky), 0.42);
       }
 
       // Check for blocking plant in front of zombie
@@ -1213,18 +1218,19 @@ export class PvZGame {
 
   _emitHUD() {
     // Combine time progress + kill progress so the top bar feels accurate and reaches 100% smoothly
-    const timeFrac = Math.min(1, this.elapsedTime / LEVEL_SPAWN_DURATION);
-    const killFrac = TOTAL_ZOMBIES > 0 ? this.zombiesDefeated / TOTAL_ZOMBIES : 0;
+    const timeFrac = Math.min(1, this.elapsedTime / this.level.spawnDuration);
+    const killFrac = this.level.totalZombies > 0 ? this.zombiesDefeated / this.level.totalZombies : 0;
     const progress = Math.min(1, timeFrac * 0.65 + killFrac * 0.35);
 
     this.callbacks.onHUDUpdate?.({
+      levelLabel: this.level.label,
       sun: this.sun,
       selectedPlant: this.selectedPlant,
       shovelMode: this.shovelMode,
       cooldowns: { ...this.cooldowns },
       progress,
       zombiesDefeated: this.zombiesDefeated,
-      totalZombies: TOTAL_ZOMBIES,
+      totalZombies: this.level.totalZombies,
     });
   }
 }

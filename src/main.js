@@ -1,4 +1,4 @@
-import { PLANT_ORDER, PLANT_TYPES } from './config.js';
+import { LEVELS, PLANT_ORDER, PLANT_TYPES } from './config.js';
 import { PvZGame } from './game.js';
 import { soundFX } from './audio.js';
 
@@ -74,6 +74,9 @@ const sunValueEl = document.getElementById('sun-value');
 const sunPillEl = document.getElementById('sun-pill');
 const progressFillEl = document.getElementById('progress-fill');
 const progressHeadEl = document.getElementById('progress-head');
+const levelLabelEl = document.getElementById('level-label');
+const nextLevelBtn = document.getElementById('btn-next-level');
+const replayWinBtn = document.getElementById('btn-play-again-win');
 const waveCountEl = document.getElementById('wave-count');
 const seedBarEl = document.getElementById('seed-bar');
 const shovelBtn = document.getElementById('btn-shovel');
@@ -164,6 +167,7 @@ function updateModals(state) {
 
 const game = new PvZGame(stageEl, {
   onHUDUpdate(data) {
+    levelLabelEl.textContent = data.levelLabel;
     sunValueEl.textContent = data.sun;
     const pct = Math.round(data.progress * 100);
     progressFillEl.style.width = `${pct}%`;
@@ -214,6 +218,10 @@ const game = new PvZGame(stageEl, {
     updateModals(state);
   },
   onVictory(stats) {
+    const finished = game.level === LEVELS.at(-1);
+    document.getElementById('victory-title').textContent = finished ? 'နေဝင်ချိန် မြက်ခင်းကို ကာကွယ်နိုင်ပြီ! 🏆' : 'အဆင့် ၁ အောင်ပြီ! 🌻';
+    nextLevelBtn.hidden = finished;
+    replayWinBtn.className = finished ? 'btn-primary' : 'btn-secondary';
     victoryStatsEl.innerHTML = `
       <div class="stat"><span>ကြာချိန်</span><strong>${formatTime(stats.time)}</strong></div>
       <div class="stat"><span>နှိမ်နင်းမှု</span><strong>${stats.zombiesDefeated}</strong></div>
@@ -231,10 +239,12 @@ const game = new PvZGame(stageEl, {
 });
 
 // Wire HUD & Modal Buttons
-document.getElementById('btn-start').addEventListener('click', () => game.startGame());
+document.getElementById('btn-start').addEventListener('click', () => game.startGame(LEVELS[0]));
+document.getElementById('btn-start-sunset').addEventListener('click', () => game.startGame(LEVELS[1]));
+nextLevelBtn.addEventListener('click', () => game.startGame(LEVELS[1]));
 document.getElementById('btn-resume').addEventListener('click', () => game.togglePause());
 document.getElementById('btn-restart-pause').addEventListener('click', () => game.restartGame());
-document.getElementById('btn-play-again-win').addEventListener('click', () => game.restartGame());
+replayWinBtn.addEventListener('click', () => game.restartGame());
 document.getElementById('btn-play-again-lose').addEventListener('click', () => game.restartGame());
 
 pauseBtn.addEventListener('click', (e) => {
