@@ -105,7 +105,7 @@ PLANT_ORDER.forEach((id, idx) => {
   btn.className = 'seed-card';
   btn.dataset.plant = id;
   btn.type = 'button';
-  btn.setAttribute('aria-label', `${def.name} (နေရောင် ${def.cost})`);
+  btn.setAttribute('aria-label', `${def.name} (${def.cost} mặt trời)`);
   btn.innerHTML = `
     <span class="seed-hotkey">${idx + 1}</span>
     <div class="seed-icon">${PLANT_ICONS[id]}</div>
@@ -190,11 +190,11 @@ const game = new PvZGame(stageEl, {
     shovelBtn.classList.toggle('active', data.shovelMode);
 
     if (data.shovelMode) {
-      tipPillEl.textContent = 'ဖယ်ရှားလိုသော အပင်ကို နှိပ်ပါ';
+      tipPillEl.textContent = 'Nhấn vào cây muốn đào bỏ';
       tipPillEl.classList.add('visible');
     } else if (data.selectedPlant) {
       const def = PLANT_TYPES[data.selectedPlant];
-      tipPillEl.textContent = `${def.name} — ${def.tip} (မြက်ခင်းလွတ်ကို နှိပ်ပါ)`;
+      tipPillEl.textContent = `${def.name} — ${def.tip} (nhấn ô cỏ trống)`;
       tipPillEl.classList.add('visible');
     } else {
       tipPillEl.classList.remove('visible');
@@ -219,21 +219,21 @@ const game = new PvZGame(stageEl, {
   },
   onVictory(stats) {
     const finished = game.level === LEVELS.at(-1);
-    document.getElementById('victory-title').textContent = finished ? 'နေဝင်ချိန် မြက်ခင်းကို ကာကွယ်နိုင်ပြီ! 🏆' : 'အဆင့် ၁ အောင်ပြီ! 🌻';
+    document.getElementById('victory-title').textContent = finished ? 'Đã bảo vệ sân hoàng hôn! 🏆' : 'Qua màn 1! 🌻';
     nextLevelBtn.hidden = finished;
     replayWinBtn.className = finished ? 'btn-primary' : 'btn-secondary';
     victoryStatsEl.innerHTML = `
-      <div class="stat"><span>ကြာချိန်</span><strong>${formatTime(stats.time)}</strong></div>
-      <div class="stat"><span>နှိမ်နင်းမှု</span><strong>${stats.zombiesDefeated}</strong></div>
-      <div class="stat"><span>စိုက်ပင်</span><strong>${stats.plantsPlaced}</strong></div>
-      <div class="stat"><span>မြက်ရိတ်စက်</span><strong>${stats.mowersLeft}/5</strong></div>
+      <div class="stat"><span>Thời gian</span><strong>${formatTime(stats.time)}</strong></div>
+      <div class="stat"><span>Zombie đã hạ</span><strong>${stats.zombiesDefeated}</strong></div>
+      <div class="stat"><span>Cây đã trồng</span><strong>${stats.plantsPlaced}</strong></div>
+      <div class="stat"><span>Xe cắt cỏ</span><strong>${stats.mowersLeft}/5</strong></div>
     `;
   },
   onGameOver(stats) {
     gameoverStatsEl.innerHTML = `
-      <div class="stat"><span>ခံနိုင်ချိန်</span><strong>${formatTime(stats.time)}</strong></div>
-      <div class="stat"><span>နှိမ်နင်းမှု</span><strong>${stats.zombiesDefeated}</strong></div>
-      <div class="stat"><span>စိုက်ပင်</span><strong>${stats.plantsPlaced}</strong></div>
+      <div class="stat"><span>Thời gian trụ được</span><strong>${formatTime(stats.time)}</strong></div>
+      <div class="stat"><span>Zombie đã hạ</span><strong>${stats.zombiesDefeated}</strong></div>
+      <div class="stat"><span>Cây đã trồng</span><strong>${stats.plantsPlaced}</strong></div>
     `;
   },
 });
@@ -262,7 +262,7 @@ muteBtn.addEventListener('click', (e) => {
   soundFX.unlock();
   const muted = soundFX.toggleMute();
   muteBtn.textContent = muted ? '🔇' : '🔊';
-  muteBtn.setAttribute('aria-label', muted ? 'အသံဖွင့်ရန်' : 'အသံပိတ်ရန်');
+  muteBtn.setAttribute('aria-label', muted ? 'Bật âm thanh' : 'Tắt âm thanh');
 });
 
 // Desktop keyboard convenience shortcuts

@@ -38,7 +38,7 @@ export const ECONOMY = {
 export const PLANT_TYPES = {
   sunflower: {
     id: 'sunflower',
-    name: 'နေကြာ',
+    name: 'Hoa hướng dương',
     cost: 50,
     hp: 150,
     cooldown: 4.2,
@@ -46,11 +46,11 @@ export const PLANT_TYPES = {
     sunInterval: 9.8,
     color: '#fbbf24',
     accent: '#92400e',
-    tip: 'နေရောင် +25 ထုတ်ပေးသည်',
+    tip: 'Tạo +25 mặt trời',
   },
   peashooter: {
     id: 'peashooter',
-    name: 'ပဲပစ်ပင်',
+    name: 'Cây bắn đậu',
     cost: 100,
     hp: 150,
     cooldown: 4.2,
@@ -59,21 +59,21 @@ export const PLANT_TYPES = {
     peaSpeed: 7.6,
     color: '#4ade80',
     accent: '#15803d',
-    tip: 'လမ်းကြောင်းတစ်လျှောက် ပဲစေ့ပစ်သည်',
+    tip: 'Bắn đậu dọc lane',
   },
   wallnut: {
     id: 'wallnut',
-    name: 'သစ်ကြား',
+    name: 'Quả óc chó',
     cost: 50,
     hp: 1000,
     cooldown: 9.5,
     color: '#d97706',
     accent: '#78350f',
-    tip: 'ဇွန်ဘီများကို တားဆီးပေးသည်',
+    tip: 'Chặn zombie lại',
   },
   snowpea: {
     id: 'snowpea',
-    name: 'ရေခဲပဲ',
+    name: 'Đậu băng',
     cost: 175,
     hp: 150,
     cooldown: 5.2,
@@ -84,11 +84,11 @@ export const PLANT_TYPES = {
     chillFactor: 0.45,
     color: '#38bdf8',
     accent: '#0369a1',
-    tip: 'ဇွန်ဘီများကို အေးခဲနှေးစေသည်',
+    tip: 'Làm chậm zombie',
   },
   cherrybomb: {
     id: 'cherrybomb',
-    name: 'ချယ်ရီဗုံး',
+    name: 'Bom cherry',
     cost: 150,
     hp: 9999,
     cooldown: 13.0,
@@ -97,7 +97,7 @@ export const PLANT_TYPES = {
     radius: GRID.TILE_SIZE * 1.65,
     color: '#ef4444',
     accent: '#7f1d1d',
-    tip: '3×3 ဧရိယာ ဗုံးခွဲတိုက်ခိုက်သည်!',
+    tip: 'Nổ tung vùng 3×3!',
   },
 };
 
@@ -106,7 +106,7 @@ export const PLANT_ORDER = ['sunflower', 'peashooter', 'wallnut', 'snowpea', 'ch
 export const ZOMBIE_TYPES = {
   basic: {
     id: 'basic',
-    name: 'ဇွန်ဘီ',
+    name: 'Zombie',
     hp: 100,
     armorHp: 0,
     armorType: null,
@@ -117,7 +117,7 @@ export const ZOMBIE_TYPES = {
   },
   flag: {
     id: 'flag',
-    name: 'အလံကိုင်ဇွန်ဘီ',
+    name: 'Zombie cầm cờ',
     hp: 120,
     armorHp: 0,
     armorType: null,
@@ -128,7 +128,7 @@ export const ZOMBIE_TYPES = {
   },
   cone: {
     id: 'cone',
-    name: 'ကတော့ဆောင်းဇွန်ဘီ',
+    name: 'Zombie đội nón',
     hp: 100,
     armorHp: 130,
     armorType: 'cone',
@@ -139,7 +139,7 @@ export const ZOMBIE_TYPES = {
   },
   bucket: {
     id: 'bucket',
-    name: 'ပုံးဆောင်းဇွန်ဘီ',
+    name: 'Zombie đội xô',
     hp: 100,
     armorHp: 250,
     armorType: 'bucket',
@@ -151,7 +151,7 @@ export const ZOMBIE_TYPES = {
 };
 
 const frontLawnEvents = [
-  { time: 1.0, banner: 'ဇွန်ဘီများ ရောက်လာပြီ!', sub: 'နေကြာနှင့် ပဲပစ်ပင်များ အရင်စိုက်ပါ', style: 'info' },
+  { time: 1.0, banner: 'Zombie tới rồi!', sub: 'Trồng hoa hướng dương và cây bắn đậu trước', style: 'info' },
   { time: 5.5, type: 'basic' },
   { time: 14.0, type: 'basic' },
 
@@ -165,8 +165,8 @@ const frontLawnEvents = [
   { time: 51.0, type: 'bucket' },
   { time: 54.0, type: 'basic' },
 
-  { time: 60.0, banner: 'ဇွန်ဘီအုပ်စုကြီး ချီတက်လာနေပြီ!', style: 'warning', sound: 'wave' },
-  { time: 63.0, banner: 'နောက်ဆုံးလှိုင်း!', style: 'danger' },
+  { time: 60.0, banner: 'Một đợt zombie lớn đang tới!', style: 'warning', sound: 'wave' },
+  { time: 63.0, banner: 'Đợt cuối cùng!', style: 'danger' },
   { time: 63.3, type: 'flag', forcedLane: 2 },
   { time: 64.1, type: 'cone', forcedLane: 0 },
   { time: 64.9, type: 'basic', forcedLane: 4 },
@@ -176,7 +176,7 @@ const frontLawnEvents = [
 
 // Start on the outside lanes, then bring pairs closer together as the sun sets.
 const sunsetEvents = [
-  { time: 1, banner: 'နေဝင်ချိန် မြက်ခင်း', sub: 'အစွန်ဆုံးလမ်းနှစ်ခုကို အရင်ကာကွယ်ပါ', style: 'info' },
+  { time: 1, banner: 'Sân hoàng hôn', sub: 'Bảo vệ hai lane ngoài cùng trước', style: 'info' },
   { time: 8, type: 'basic', forcedLane: 0 },
   { time: 10, type: 'basic', forcedLane: 4 },
   { time: 20, type: 'basic', forcedLane: 1 },
@@ -191,8 +191,8 @@ const sunsetEvents = [
   { time: 64, type: 'cone', forcedLane: 3 },
   { time: 65, type: 'basic', forcedLane: 0 },
 
-  { time: 73, banner: 'လမ်းငါးခုလုံးကို ကာကွယ်ပါ!', style: 'warning', sound: 'wave' },
-  { time: 77, banner: 'နောက်ဆုံးလှိုင်း!', style: 'danger' },
+  { time: 73, banner: 'Bảo vệ cả 5 lane!', style: 'warning', sound: 'wave' },
+  { time: 77, banner: 'Đợt cuối cùng!', style: 'danger' },
   { time: 77, type: 'flag', forcedLane: 2 },
   { time: 78, type: 'bucket', forcedLane: 0 },
   { time: 79, type: 'cone', forcedLane: 4 },
@@ -204,13 +204,13 @@ const sunsetEvents = [
 
 export const LEVELS = [
   {
-    label: 'အဆင့် ၁',
+    label: 'Màn 1',
     startingSun: 175,
     sky: 0x7dd3fc, fog: 0x8fd8f8, sunlight: 0xfff4d6, sunPosition: [8, 15.5, 8],
     events: frontLawnEvents,
   },
   {
-    label: 'အဆင့် ၂',
+    label: 'Màn 2',
     startingSun: 225,
     sky: 0xffbb91, fog: 0xffc6ac, sunlight: 0xffae75, sunPosition: [-10, 9, 6],
     events: sunsetEvents,
