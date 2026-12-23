@@ -1,6 +1,6 @@
 # Plants vs. Zombies 3D
 
-A short, vertical, mobile-friendly two-level 3D recreation of **Plants vs. Zombies** built with **Three.js** and **Vite**, playable directly in any modern mobile or desktop browser with Burmese (မြန်မာဘာသာ) UI.
+A short, vertical, mobile-friendly two-level 3D recreation of **Plants vs. Zombies** built with **Three.js** and **Vite**, playable directly in any modern mobile or desktop browser with Vietnamese UI (translated from the original Burmese).
 
 **Play Live:** [https://eimaung.com/plants-vs-zombies/](https://eimaung.com/plants-vs-zombies/)
 
@@ -11,12 +11,12 @@ A short, vertical, mobile-friendly two-level 3D recreation of **Plants vs. Zombi
 - **Vertical Mobile-First 3D Lawn:** 5 lanes × 9 rows oriented top-to-bottom with dynamic camera framing that adapts to portrait phones, tablets, and desktop screens.
 - **Two Playable Levels:** Pick either lawn from the menu, or continue after winning the first. The front lawn starts with 175 Sun and 15 zombies. The sunset lawn gives you 225 Sun to defend against 20 zombies, starting with a pair on the outside lanes and ending with a five-lane rush.
 - **5 Classic Plants + Dig Tool:**
-  - **Sunflower (`နေကြာ` — 50 Sun):** Generates `+25` Sun on the lawn.
-  - **Peashooter (`ပဲပစ်ပင်` — 100 Sun):** Fires green peas up its lane.
-  - **Wall-nut (`သစ်ကြား` — 50 Sun):** High-HP defensive blocker with progressive damage cracks.
-  - **Snow Pea (`ရေခဲပဲ` — 175 Sun):** Fires frost peas that chill and slow zombies.
-  - **Cherry Bomb (`ချယ်ရီဗုံး` — 150 Sun):** Detonates in a 3×3 radius with shockwave rings and camera shake.
-  - **Shovel (`တူး`):** Dig up placed plants to reorganize defenses.
+  - **Sunflower (`Hoa hướng dương` — 50 Sun):** Generates `+25` Sun on the lawn.
+  - **Peashooter (`Cây bắn đậu` — 100 Sun):** Fires green peas up its lane.
+  - **Wall-nut (`Quả óc chó` — 50 Sun):** High-HP defensive blocker with progressive damage cracks.
+  - **Snow Pea (`Đậu băng` — 175 Sun):** Fires frost peas that chill and slow zombies.
+  - **Cherry Bomb (`Bom cherry` — 150 Sun):** Detonates in a 3×3 radius with shockwave rings and camera shake.
+  - **Shovel (`Đào`):** Dig up placed plants to reorganize defenses.
 - **4 Zombie Types & 5 Lawnmowers:** Basic, Conehead (knock-off traffic cone), Buckethead (knock-off metallic bucket), and Flag Zombie leading the Final Wave — backed by one-time safety lawnmowers per lane.
 - **Zero External Media Assets:** All 3D models, PBR canvas textures, sky reflections, particle effects, and Web Audio API sound effects are generated procedurally in code.
 
@@ -27,13 +27,13 @@ A short, vertical, mobile-friendly two-level 3D recreation of **Plants vs. Zombi
 ### Mobile / Touch
 - **Collect Sun:** Tap or swipe over falling Suns (always prioritized over planting so you never waste a selected seed).
 - **Plant:** Tap a seed packet in the bottom tray, then tap any empty grass tile.
-- **Dig:** Tap `တူး`, then tap an existing plant to remove it.
+- **Dig:** Tap `Đào`, then tap an existing plant to remove it.
 
 ### Desktop
 - **Mouse:** Click Suns to collect; click a seed packet and click a tile to plant (with live 3D ghost preview).
 - **Keyboard Shortcuts:**
   - `1`–`5`: Select seed packets
-  - `S` or `X`: Toggle Shovel (`တူး`)
+  - `S` or `X`: Toggle Shovel (`Đào`)
   - `P`: Pause / Resume
   - `Esc`: Cancel selection or toggle Pause
 
