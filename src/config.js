@@ -202,6 +202,26 @@ const sunsetEvents = [
   { time: 85, type: 'basic', forcedLane: 4 },
 ];
 
+// Mode "1 cây vs 1000 zombie — đạn cấp số nhân": một cây bắn đậu duy nhất
+// trồng sẵn ở lane giữa, mỗi loạt đạn gấp đôi loạt trước (1→2→4→…→1024),
+// đạn homing phủ cả 5 lane, tổng cộng 1000 zombie. Chỉnh các hằng số này để
+// tạo mode khác. Trần zombie sống cùng lúc thấp hơn bản 2D vì mỗi zombie là
+// model 3D nhiều mảnh; đạn hiển thị cũng có trần, phần vượt chuyển thành
+// hệ số sát thương.
+export const MODE = {
+  TOTAL_ZOMBIES: 1000,
+  MAX_ALIVE: 60,
+  SPAWN_BATCH: 3,
+  SPAWN_INTERVAL: 0.25,
+  VOLLEY_INTERVAL: 2.5,
+  VOLLEY_MAX: 1024,
+  MAX_VISUAL_PEAS: 128,
+  PEA_DAMAGE: 20,
+  PEA_SPEED: 8.5,
+  PLANT_LANE: 2,
+  PLANT_ROW: 7,
+};
+
 export const LEVELS = [
   {
     label: 'Màn 1',
@@ -215,8 +235,19 @@ export const LEVELS = [
     sky: 0xffbb91, fog: 0xffc6ac, sunlight: 0xffae75, sunPosition: [-10, 9, 6],
     events: sunsetEvents,
   },
+  {
+    id: 'exponential',
+    label: '1 cây vs 1000',
+    startingSun: 0,
+    sky: 0x7dd3fc, fog: 0x8fd8f8, sunlight: 0xfff4d6, sunPosition: [8, 15.5, 8],
+    events: [
+      { time: 0.5, banner: '1 cây vs 1000 zombie!', sub: 'Đạn cấp số nhân: 1 → 2 → 4 → … → 1024 viên mỗi loạt', style: 'warning', sound: 'wave' },
+    ],
+    totalZombies: MODE.TOTAL_ZOMBIES,
+    spawnDuration: Math.ceil((MODE.TOTAL_ZOMBIES / MODE.SPAWN_BATCH) * MODE.SPAWN_INTERVAL),
+  },
 ].map((level) => ({
   ...level,
-  totalZombies: level.events.filter((event) => event.type).length,
-  spawnDuration: Math.ceil(level.events.at(-1).time),
+  totalZombies: level.totalZombies ?? level.events.filter((event) => event.type).length,
+  spawnDuration: level.spawnDuration ?? Math.ceil(level.events.at(-1).time),
 }));

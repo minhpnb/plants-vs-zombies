@@ -168,7 +168,8 @@ function updateModals(state) {
 const game = new PvZGame(stageEl, {
   onHUDUpdate(data) {
     levelLabelEl.textContent = data.levelLabel;
-    sunValueEl.textContent = data.sun;
+    sunValueEl.textContent = data.mode ? data.mode.nextVolley : data.sun;
+    document.querySelector('.tray-shell').style.display = data.mode ? 'none' : '';
     const pct = Math.round(data.progress * 100);
     progressFillEl.style.width = `${pct}%`;
     progressHeadEl.style.left = `${pct}%`;
@@ -189,7 +190,10 @@ const game = new PvZGame(stageEl, {
 
     shovelBtn.classList.toggle('active', data.shovelMode);
 
-    if (data.shovelMode) {
+    if (data.mode) {
+      tipPillEl.textContent = `Zombie đã ra: ${data.mode.spawned}/1000 · Đã hạ: ${data.zombiesDefeated} · Trên sân: ${data.mode.onField} · Loạt đạn tiếp theo: ${data.mode.nextVolley} viên`;
+      tipPillEl.classList.add('visible');
+    } else if (data.shovelMode) {
       tipPillEl.textContent = 'Nhấn vào cây muốn đào bỏ';
       tipPillEl.classList.add('visible');
     } else if (data.selectedPlant) {
@@ -218,8 +222,11 @@ const game = new PvZGame(stageEl, {
     updateModals(state);
   },
   onVictory(stats) {
-    const finished = game.level === LEVELS.at(-1);
-    document.getElementById('victory-title').textContent = finished ? 'Đã bảo vệ sân hoàng hôn! 🏆' : 'Qua màn 1! 🌻';
+    const isMode = game.level.id === 'exponential';
+    const finished = game.level === LEVELS[1] || isMode;
+    document.getElementById('victory-title').textContent = isMode
+      ? '1 cây hạ 1000 zombie! 🏆'
+      : finished ? 'Đã bảo vệ sân hoàng hôn! 🏆' : 'Qua màn 1! 🌻';
     nextLevelBtn.hidden = finished;
     replayWinBtn.className = finished ? 'btn-primary' : 'btn-secondary';
     victoryStatsEl.innerHTML = `
@@ -241,6 +248,7 @@ const game = new PvZGame(stageEl, {
 // Wire HUD & Modal Buttons
 document.getElementById('btn-start').addEventListener('click', () => game.startGame(LEVELS[0]));
 document.getElementById('btn-start-sunset').addEventListener('click', () => game.startGame(LEVELS[1]));
+document.getElementById('btn-start-mode').addEventListener('click', () => game.startGame(LEVELS[2]));
 nextLevelBtn.addEventListener('click', () => game.startGame(LEVELS[1]));
 document.getElementById('btn-resume').addEventListener('click', () => game.togglePause());
 document.getElementById('btn-restart-pause').addEventListener('click', () => game.restartGame());

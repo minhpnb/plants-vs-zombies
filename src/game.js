@@ -11,6 +11,7 @@ import {
   PLANT_ORDER,
   ZOMBIE_TYPES,
   LEVELS,
+  MODE,
   laneToX,
   rowToZ,
   worldToGrid,
@@ -244,8 +245,12 @@ export class PvZGame {
     }
   }
 
+  get isMode() {
+    return this.level.id === 'exponential';
+  }
+
   selectPlant(typeId) {
-    if (this.state !== 'playing') return;
+    if (this.state !== 'playing' || this.isMode) return;
     soundFX.unlock();
     const def = PLANT_TYPES[typeId];
     if (!def) return;
@@ -272,7 +277,7 @@ export class PvZGame {
   }
 
   toggleShovel() {
-    if (this.state !== 'playing') return;
+    if (this.state !== 'playing' || this.isMode) return;
     soundFX.unlock();
     this.shovelMode = !this.shovelMode;
     if (this.shovelMode) {
@@ -322,6 +327,128 @@ export class PvZGame {
     this.victoryDelay = 0;
     this.shakeTime = 0;
     this._hidePreview();
+
+    // Mode state (only used by the exponential level)
+    this.modeSpawnTimer = 0.4;
+    this.modeVolleyTimer = 1.0;
+    this.modeNextVolley = 1;
+    if (this.isMode) {
+      // No lawnmowers in this mode: a zombie reaching the house ends it.
+      for (const m of this.mowers) {
+        m.state = 'gone';
+        m.mesh.visible = false;
+      }
+      this._plantModePlant();
+    }
+  }
+
+  _plantModePlant() {
+    const def = PLANT_TYPES.peashooter;
+    const lane = MODE.PLANT_LANE;
+    const row = MODE.PLANT_ROW;
+    const x = laneToX(lane);
+    const z = rowToZ(row);
+    const mesh = createPlantMesh('peashooter');
+    mesh.position.set(x, 0.04, z);
+    mesh.scale.setScalar(1.35);
+    this.scene.add(mesh);
+    const plant = {
+      type: 'peashooter',
+      def,
+      lane,
+      row,
+      x,
+      z,
+      mesh,
+      hp: 999999,
+      maxHp: 999999,
+      age: 1,
+      actionTimer: 9999,
+      recoil: 0,
+      hurtFlash: 0,
+      bobOffset: 0,
+    };
+    this.grid[row][lane] = plant;
+    this.plants.push(plant);
+    this.modePlant = plant;
+  }
+
+  _modeZombieType(index) {
+    // Mostly basic zombies, with cone/bucket mixed in and a flag every 100.
+    if (index > 0 && index % 100 === 0) return 'flag';
+    const r = index % 10;
+    if (r === 9) return 'bucket';
+    if (r === 4 || r === 7) return 'cone';
+    return 'basic';
+  }
+
+  _updateMode(dt) {
+    // Spawn gradually, capped so the 3D scene stays smooth.
+    this.modeSpawnTimer -= dt;
+    if (this.modeSpawnTimer <= 0) {
+      this.modeSpawnTimer = MODE.SPAWN_INTERVAL;
+      for (let i = 0; i < MODE.SPAWN_BATCH; i++) {
+        if (this.zombiesSpawned >= MODE.TOTAL_ZOMBIES) break;
+        if (this.zombies.length >= MODE.MAX_ALIVE) break;
+        const lane = Math.floor(Math.random() * GRID.LANES);
+        this._spawnZombie(this._modeZombieType(this.zombiesSpawned), lane);
+        const z = this.zombies[this.zombies.length - 1];
+        // Slight depth jitter so a dense horde does not stack in one line,
+        // and no shadow casting to keep draw cost down at horde scale.
+        z.z = SPAWN_Z - Math.random() * 1.6;
+        z.mesh.position.z = z.z;
+        z.mesh.traverse((obj) => { if (obj.isMesh) obj.castShadow = false; });
+      }
+    }
+
+    // Exponential volley: 1, 2, 4, ... capped, homing across all lanes.
+    this.modeVolleyTimer -= dt;
+    if (this.modeVolleyTimer <= 0 && this.zombies.length > 0) {
+      this.modeVolleyTimer = MODE.VOLLEY_INTERVAL;
+      this._fireModeVolley();
+    } else if (this.modeVolleyTimer <= 0) {
+      this.modeVolleyTimer = 0.2;
+    }
+  }
+
+  _fireModeVolley() {
+    const plant = this.modePlant;
+    if (!plant) return;
+    const volley = this.modeNextVolley;
+    this.modeNextVolley = Math.min(MODE.VOLLEY_MAX, volley * 2);
+    const visual = Math.min(volley, MODE.MAX_VISUAL_PEAS);
+    const damage = MODE.PEA_DAMAGE * Math.ceil(volley / visual);
+    // Front-most zombies (closest to the house) get targeted first.
+    const targets = [...this.zombies].sort((a, b) => b.z - a.z);
+    for (let i = 0; i < visual; i++) {
+      const mesh = createPeaMesh(false);
+      mesh.traverse((obj) => { if (obj.isMesh) obj.castShadow = false; });
+      const start = new THREE.Vector3(plant.x, 0.85, plant.z - 0.5);
+      mesh.position.copy(start);
+      this.scene.add(mesh);
+      // Fan the peas out first, then let homing bend them onto targets.
+      const spread = visual === 1 ? 0 : (i / (visual - 1) - 0.5) * 1.5;
+      const vel = new THREE.Vector3(Math.sin(spread), 0.12, -Math.cos(spread))
+        .multiplyScalar(MODE.PEA_SPEED);
+      this.peas.push({
+        mesh,
+        lane: plant.lane,
+        x: start.x,
+        z: start.z,
+        speed: MODE.PEA_SPEED,
+        damage,
+        isIce: false,
+        chillDuration: 0,
+        trailTimer: 9999,
+        homing: true,
+        target: targets[i % targets.length],
+        vel,
+        age: 0,
+      });
+    }
+    plant.recoil = 1.0;
+    soundFX.playPeaShoot(false);
+    this._emitHUD();
   }
 
   // ==========================================
@@ -699,8 +826,8 @@ export class PvZGame {
       }
     }
 
-    // 2. Sky sun drops
-    this.skySunTimer -= dt;
+    // 2. Sky sun drops (not in mode: no sun economy)
+    if (!this.isMode) this.skySunTimer -= dt;
     if (this.skySunTimer <= 0) {
       this.skySunTimer = ECONOMY.SKY_SUN_INTERVAL + (Math.random() - 0.5) * 1.2;
       const lane = Math.floor(Math.random() * GRID.LANES);
@@ -728,6 +855,8 @@ export class PvZGame {
       }
     }
 
+    if (this.isMode) this._updateMode(dt);
+
     // 4. Update all active entities
     this._updatePlants(dt);
     this._updatePeas(dt);
@@ -739,9 +868,11 @@ export class PvZGame {
 
     // 5. Check Victory!
     if (
-      this.nextEventIndex >= this.level.events.length &&
       this.zombies.length === 0 &&
-      this.zombiesDefeated >= this.level.totalZombies
+      this.zombiesDefeated >= this.level.totalZombies &&
+      (this.isMode
+        ? this.zombiesSpawned >= MODE.TOTAL_ZOMBIES
+        : this.nextEventIndex >= this.level.events.length)
     ) {
       this.victoryDelay += dt;
       if (this.victoryDelay >= 0.7) {
@@ -774,7 +905,7 @@ export class PvZGame {
         const s = 1 + Math.sin(t * Math.PI) * 0.22;
         p.mesh.scale.setScalar(Math.min(1.2, t * 1.15) * (t > 0.7 ? s : 1));
       } else if (p.type !== 'cherrybomb') {
-        p.mesh.scale.setScalar(1);
+        p.mesh.scale.setScalar(p === this.modePlant ? 1.35 : 1);
       }
 
       // Gentle alive bobbing
@@ -895,6 +1026,38 @@ export class PvZGame {
   _updatePeas(dt) {
     for (let i = this.peas.length - 1; i >= 0; i--) {
       const pea = this.peas[i];
+      if (pea.homing) {
+        pea.age += dt;
+        if (!pea.target || !this.zombies.includes(pea.target)) {
+          pea.target = this.zombies.length
+            ? [...this.zombies].sort((a, b) => b.z - a.z)[0]
+            : null;
+        }
+        const pos = pea.mesh.position;
+        if (pea.target) {
+          const aim = new THREE.Vector3(pea.target.x, 0.62, pea.target.z);
+          const desired = aim.sub(pos).normalize().multiplyScalar(pea.speed);
+          pea.vel.lerp(desired, Math.min(1, dt * 6));
+        }
+        pos.addScaledVector(pea.vel, dt);
+        pea.x = pos.x;
+        pea.z = pos.z;
+        let hit = null;
+        if (pea.target && pos.distanceTo(new THREE.Vector3(pea.target.x, 0.62, pea.target.z)) < 0.45) {
+          hit = pea.target;
+        }
+        if (hit) {
+          soundFX.playHit(hit.armorHp > 0 ? hit.armorType : null, false);
+          this.particles.burst(pos.clone(), 0x4ade80, 4, 2.0, 6.0, 0.7);
+          this._damageZombie(hit, pea.damage, false, false);
+          this.scene.remove(pea.mesh);
+          this.peas.splice(i, 1);
+        } else if (pea.age > 6 || pos.z < SPAWN_Z - 2.5 || pos.z > HOUSE_BREACH_Z + 1) {
+          this.scene.remove(pea.mesh);
+          this.peas.splice(i, 1);
+        }
+        continue;
+      }
       pea.z -= pea.speed * dt;
       pea.mesh.position.z = pea.z;
       if (pea.mesh.userData.aura) {
@@ -1231,6 +1394,13 @@ export class PvZGame {
       progress,
       zombiesDefeated: this.zombiesDefeated,
       totalZombies: this.level.totalZombies,
+      mode: this.isMode
+        ? {
+            spawned: this.zombiesSpawned,
+            onField: this.zombies.length,
+            nextVolley: this.modeNextVolley,
+          }
+        : null,
     });
   }
 }
