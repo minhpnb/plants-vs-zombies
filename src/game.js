@@ -418,8 +418,15 @@ export class PvZGame {
     this.modeNextVolley = Math.min(MODE.VOLLEY_MAX, volley * 2);
     const visual = Math.min(volley, MODE.MAX_VISUAL_PEAS);
     const damage = MODE.PEA_DAMAGE * Math.ceil(volley / visual);
-    // Front-most zombies (closest to the house) get targeted first.
-    const targets = [...this.zombies].sort((a, b) => b.z - a.z);
+    // Front-most zombies (closest to the house) get targeted first, and
+    // peas concentrate in lethal groups per zombie instead of spreading
+    // one pea each, so early small volleys still score kills.
+    const sorted = [...this.zombies].sort((a, b) => b.z - a.z);
+    const targets = [];
+    for (const z of sorted) {
+      const quota = Math.max(1, Math.ceil((z.hp + z.armorHp) / damage));
+      for (let q = 0; q < quota; q++) targets.push(z);
+    }
     for (let i = 0; i < visual; i++) {
       const mesh = createPeaMesh(false);
       mesh.traverse((obj) => { if (obj.isMesh) obj.castShadow = false; });
