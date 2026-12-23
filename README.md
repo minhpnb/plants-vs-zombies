@@ -84,3 +84,13 @@ The Vite config uses `base: './'`, so the static `dist/` output can be hosted at
 This project is licensed under the [MIT License](LICENSE).
 
 > *Plants vs. Zombies* is a trademark of Electronic Arts / PopCap Games. This project is an unofficial fan-made browser experiment created for learning and fun.
+
+## Mode: 1 cây vs 1000 zombie — Đạn cấp số nhân
+
+Từ menu, chọn **💥 Mode: 1 cây vs 1000 zombie**. Một cây bắn đậu duy nhất
+trồng sẵn ở lane giữa bắn loạt đạn homing gấp đôi mỗi 2,5 giây
+(1 → 2 → 4 → … → 1024 viên) phủ cả 5 lane, chống tổng cộng 1000 zombie.
+Không trồng thêm cây, không mặt trời, không xe cắt cỏ — zombie vào tới nhà
+là thua. Các thông số chỉnh mode nằm ở hằng số `MODE` trong `src/config.js`
+(tổng zombie, trần zombie sống cùng lúc, tốc độ sinh, trần loạt đạn, trần
+đạn hiển thị…).
